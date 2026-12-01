@@ -1,0 +1,18 @@
+# Local provider credentials
+.env
+.env.*
+!.env.example
+
+# Python environment and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated reports and local files
+*.xlsx
+*.log
+~$*
+.DS_Store
+Thumbs.db
