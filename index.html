@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TheWizard8k | OSINT Platform for IP and DNS Info</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark">W8K</div>
+        <div class="brand-text">
+          <strong>TheWizard8k</strong>
+          <small>OSINT &amp; THREAT INTEL</small>
+        </div>
+      </div>
+
+      <p class="label">WORKSPACE</p>
+      <nav class="nav-list" aria-label="Workspace navigation">
+        <button type="button" class="nav active" data-view="investigations">
+          <span class="nav-icon">⌕</span>
+          <span>Investigations</span>
+        </button>
+        <button type="button" class="nav" data-view="threat-intel">
+          <span class="nav-icon">◈</span>
+          <span>Threat Intelligence</span>
+          <span class="nav-badge" id="ti-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav" data-view="reports">
+          <span class="nav-icon">▤</span>
+          <span>Reports</span>
+          <span class="nav-badge" id="reports-badge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="sidecard">
+        <small>ENGINE</small>
+        <p>10-Provider Parallel Enrichment</p>
+        <div class="sidefoot">
+          <span class="pulse-dot"></span>
+          <span>LOCAL · 127.0.0.1:5000</span>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="env-pill">WORKSPACE v2.1</span>
+        </div>
+        <div class="topbar-center">
+          <h1>TheWizard8k</h1>
+          <p class="subtitle">OSINT Platform for IP and DNS Info</p>
+        </div>
+        <div class="topbar-right">
+          <span class="ready" id="sys-status">● SYSTEM READY</span>
+        </div>
+      </header>
+
+      <!-- VIEW 1: INVESTIGATIONS -->
+      <div id="view-investigations" class="view active">
+        <section class="search">
+          <div class="search-head">
+            <label for="target">TARGET INDICATOR · IPV4, IPV6, DOMAIN, OR URL</label>
+            <span class="quick-samples">
+              Quick test:
+              <button type="button" class="sample-btn" data-sample="8.8.8.8">8.8.8.8</button>
+              <button type="button" class="sample-btn" data-sample="1.1.1.1">1.1.1.1</button>
+              <button type="button" class="sample-btn" data-sample="example.com">example.com</button>
+            </span>
+          </div>
+          <div class="searchrow">
+            <div class="input-wrap">
+              <span class="input-prefix">⌕</span>
+              <input id="target" placeholder="Enter IP address, domain, or URL (e.g. 8.8.8.8 or https://example.com)" autocomplete="off">
+            </div>
+            <button id="run" type="button">↗ RUN INVESTIGATION</button>
+          </div>
+          <p class="search-hint">Press <kbd>Enter</kbd> to query all 10 intelligence providers in parallel with live telemetry.</p>
+          <div id="error" role="alert" hidden></div>
+        </section>
+
+        <section class="statusbar-section" id="status-bar-section">
+          <div class="sectionhead">
+            <div>
+              <small>LIVE EXECUTION MONITOR</small>
+              <h3>Provider Status Bar</h3>
+            </div>
+            <span id="status-summary">IDLE · 10 PROVIDERS READY</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div id="status-bar" class="status-bar"></div>
+        </section>
+
+        <section class="sources-section">
+          <div class="sectionhead">
+            <div>
+              <small>CONNECTED SOURCES</small>
+              <h3>Configured API Providers</h3>
+            </div>
+            <span id="count">Checking configuration…</span>
+          </div>
+          <div id="config-warning" class="config-warning" hidden>
+            No API keys are configured in <code>.env</code>. Providers without keys will report <b>NO KEY</b> instead of querying external APIs.
+          </div>
+          <div id="providers" class="providers"></div>
+        </section>
+
+        <section id="results" hidden>
+          <div class="sectionhead">
+            <div>
+              <small>INVESTIGATION OUTPUT</small>
+              <h3 id="title">Results</h3>
+            </div>
+            <div class="action-group">
+              <button type="button" class="secondary" id="goto-ti">◈ THREAT SUMMARY</button>
+              <button type="button" class="secondary" id="export">⇩ EXPORT EXCEL</button>
+            </div>
+          </div>
+          <div id="metrics" class="metrics"></div>
+          <div id="cards" class="cards"></div>
+          <p class="note">A missing result, timeout, or provider error is not evidence that an indicator is benign. Results depend on provider coverage, account permissions, and rate limits.</p>
+        </section>
+      </div>
+
+      <!-- VIEW 2: THREAT INTELLIGENCE -->
+      <div id="view-threat-intel" class="view" hidden>
+        <section class="panel-card">
+          <div class="sectionhead">
+            <div>
+              <small>CORRELATED RISK SIGNALS</small>
+              <h3>Threat Intelligence Overview</h3>
+            </div>
+            <span id="ti-target-label">NO ACTIVE INVESTIGATION</span>
+          </div>
+          <div id="ti-empty" class="empty-state">
+            <p>Run an investigation first to correlate reputation scores, malicious verdicts, abuse confidence, and open-port exposure across providers.</p>
+            <button type="button" class="secondary" id="ti-go-search">⌕ GO TO INVESTIGATIONS</button>
+          </div>
+          <div id="ti-content" hidden>
+            <div id="ti-metrics" class="metrics"></div>
+            <div class="table-wrap">
+              <table class="intel-table">
+                <thead>
+                  <tr>
+                    <th>Provider</th>
+                    <th>Status</th>
+                    <th>Risk / Classification</th>
+                    <th>Key Findings</th>
+                  </tr>
+                </thead>
+                <tbody id="ti-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 3: REPORTS -->
+      <div id="view-reports" class="view" hidden>
+        <section class="panel-card">
+          <div class="sectionhead">
+            <div>
+              <small>INVESTIGATION ARCHIVE</small>
+              <h3>Saved Reports &amp; Exports</h3>
+            </div>
+            <button type="button" class="secondary danger-btn" id="clear-reports">✕ CLEAR HISTORY</button>
+          </div>
+          <div id="reports-empty" class="empty-state">
+            <p>No investigations recorded in this browser yet. Completed investigations are automatically saved here for quick reload or Excel export.</p>
+            <button type="button" class="secondary" id="reports-go-search">⌕ START AN INVESTIGATION</button>
+          </div>
+          <div id="reports-list" class="reports-list" hidden></div>
+        </section>
+      </div>
+
+      <footer>THEWIZARD8K · OSINT PLATFORM FOR IP AND DNS INFO <span>AUTHORIZED RESEARCH ONLY</span></footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
